@@ -230,17 +230,16 @@ namespace RingOfIntegers
 
 /-- The algebra homomorphism `(𝓞 K) →ₐ[𝓞 k] (𝓞 L)` given by restricting an algebra homomorphism
   `f : K →ₐ[k] L` to `𝓞 K`. -/
-def mapAlgHom {k K L F : Type*} [Field k] [Field K] [Field L] [Algebra k K]
-    [Algebra k L] [FunLike F K L] [AlgHomClass F k K L] (f : F) : (𝓞 K) →ₐ[𝓞 k] (𝓞 L) where
+def mapAlgHom {k K L : Type*} [Field k] [Field K] [Field L] [Algebra k K]
+    [Algebra k L] (f : K →ₐ[k] L) : (𝓞 K) →ₐ[𝓞 k] (𝓞 L) where
   toRingHom := mapRingHom f
-  commutes' x := SetCoe.ext (AlgHomClass.commutes
-    ((AlgHom.ofClass f).restrictScalars (𝓞 k)) x)
+  commutes' x := SetCoe.ext ((f.restrictScalars (𝓞 k)).commutes x)
 
 /-- The isomorphism of algebras `(𝓞 K) ≃ₐ[𝓞 k] (𝓞 L)` given by restricting
   an isomorphism of algebras `e : K ≃ₐ[k] L` to `𝓞 K`. -/
-def mapAlgEquiv {k K L E : Type*} [Field k] [Field K] [Field L] [Algebra k K]
-    [Algebra k L] [EquivLike E K L] [AlgEquivClass E k K L] (e : E) : (𝓞 K) ≃ₐ[𝓞 k] (𝓞 L) :=
-  AlgEquiv.ofAlgHom (mapAlgHom e) (mapAlgHom (AlgEquiv.ofClass e).symm)
+def mapAlgEquiv {k K L : Type*} [Field k] [Field K] [Field L] [Algebra k K]
+    [Algebra k L] (e : K ≃ₐ[k] L) : (𝓞 K) ≃ₐ[𝓞 k] (𝓞 L) :=
+  AlgEquiv.ofAlgHom (mapAlgHom e) (mapAlgHom e.symm)
     (AlgHom.ext fun x => ext (EquivLike.right_inv e x.val))
       (AlgHom.ext fun x => ext (EquivLike.left_inv e x.val))
 
