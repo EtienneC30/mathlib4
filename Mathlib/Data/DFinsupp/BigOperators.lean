@@ -54,15 +54,16 @@ section Algebra
 
 /-- Evaluation at a point is an `AddMonoidHom`. This is the finitely-supported version of
 `Pi.evalAddMonoidHom`. -/
+@[deprecated FunLike.evalAddMonoidHom +typeChanged (since := "2026-12-22")]
 def evalAddMonoidHom [∀ i, AddZeroClass (β i)] (i : ι) : (Π₀ i, β i) →+ β i :=
   (Pi.evalAddMonoidHom β i).comp coeFnAddMonoidHom
 
-@[simp, norm_cast]
+@[deprecated FunLike.coe_sum +typeChanged (since := "2026-12-22")]
 theorem coe_finsetSum {α} [∀ i, AddCommMonoid (β i)] (s : Finset α) (g : α → Π₀ i, β i) :
     ⇑(∑ a ∈ s, g a) = ∑ a ∈ s, ⇑(g a) :=
   map_sum coeFnAddMonoidHom g s
 
-@[simp]
+@[deprecated sum_apply +typeChanged (since := "2026-12-22")]
 theorem finsetSum_apply {α} [∀ i, AddCommMonoid (β i)] (s : Finset α) (g : α → Π₀ i, β i) (i : ι) :
     (∑ a ∈ s, g a) i = ∑ a ∈ s, g a i :=
   map_sum (evalAddMonoidHom i) g s
@@ -142,12 +143,21 @@ theorem prod_comm {ι₁ ι₂ : Sort _} {β₁ : ι₁ → Type*} {β₂ : ι�
       f₂.prod fun i₂ x₂ => f₁.prod fun i₁ x₁ => h i₁ x₁ i₂ x₂ :=
   Finset.prod_comm
 
-@[simp]
-theorem sum_apply {ι} {β : ι → Type v} {ι₁ : Type u₁} [DecidableEq ι₁] {β₁ : ι₁ → Type v₁}
-    [∀ i₁, Zero (β₁ i₁)] [∀ (i) (x : β₁ i), Decidable (x ≠ 0)] [∀ i, AddCommMonoid (β i)]
-    {f : Π₀ i₁, β₁ i₁} {g : ∀ i₁, β₁ i₁ → Π₀ i, β i} {i₂ : ι} :
-    (f.sum g) i₂ = f.sum fun i₁ b => g i₁ b i₂ :=
-  map_sum (evalAddMonoidHom i₂) _ f.support
+@[to_additive (attr := simp)]
+protected theorem prod_apply {ι F} {β : ι → Type v} {ι₁ : Type u₁} [DecidableEq ι₁]
+    {β₁ : ι₁ → Type v₁} [∀ i₁, Zero (β₁ i₁)] [∀ (i) (x : β₁ i), Decidable (x ≠ 0)]
+    [∀ i, CommMonoid (β i)] [DFunLike F ι β] [CommMonoid F] [IsOneApply F] [IsMulApply F]
+    {f : Π₀ i₁, β₁ i₁} {g : ∀ i₁, β₁ i₁ → F} {i₂ : ι} :
+    (f.prod g) i₂ = f.prod fun i₁ b => g i₁ b i₂ :=
+  prod_apply _ _ _
+
+@[to_additive (attr := simp, norm_cast)]
+protected theorem coe_prod {ι F} {β : ι → Type v} {ι₁ : Type u₁} [DecidableEq ι₁]
+    {β₁ : ι₁ → Type v₁} [∀ i₁, Zero (β₁ i₁)] [∀ (i) (x : β₁ i), Decidable (x ≠ 0)]
+    [∀ i, CommMonoid (β i)] [DFunLike F ι β] [CommMonoid F] [IsOneApply F] [IsMulApply F]
+    {f : Π₀ i₁, β₁ i₁} {g : ∀ i₁, β₁ i₁ → F} :
+    ⇑(f.prod g) = f.prod fun i₁ b => ⇑(g i₁ b) :=
+  FunLike.coe_prod _ _
 
 theorem support_sum {ι₁ : Type u₁} [DecidableEq ι₁] {β₁ : ι₁ → Type v₁} [∀ i₁, Zero (β₁ i₁)]
     [∀ (i) (x : β₁ i), Decidable (x ≠ 0)] [∀ i, AddCommMonoid (β i)]
@@ -234,7 +244,7 @@ def sumZeroHom [∀ i, Zero (β i)] [AddCommMonoid γ] (φ : ∀ i, ZeroHom (β 
       dsimp only [Subtype.coe_mk, toFun_eq_coe] at *
       refine Finset.sum_congr_of_eq_on_inter ?_ ?_ fun _ _ _ ↦ rfl <;> simp_all <;> grind
   map_zero' := by
-    simp only [toFun_eq_coe, coe_zero, Pi.zero_apply, map_zero, Finset.sum_const_zero]; rfl
+    simp only [toFun_eq_coe, zero_apply, map_zero, Finset.sum_const_zero]; rfl
 
 @[simp]
 theorem sumZeroHom_single [∀ i, Zero (β i)] [AddCommMonoid γ] (φ : ∀ i, ZeroHom (β i) γ) (i)
@@ -278,7 +288,7 @@ def sumAddHom [∀ i, AddZeroClass (β i)] [AddCommMonoid γ] (φ : ∀ i, β i 
   map_add' := by
     rintro ⟨f, sf, hf⟩ ⟨g, sg, hg⟩
     change (∑ i ∈ _, _) = (∑ i ∈ _, _) + ∑ i ∈ _, _
-    simp only [AddMonoidHom.toZeroHom_coe, coe_add, coe_mk', Pi.add_apply, map_add,
+    simp only [Multiset.toFinset_add, add_apply, coe_mk', AddMonoidHom.toZeroHom_coe, map_add,
       Finset.sum_add_distrib]
     congr 1 <;> refine (Finset.sum_subset ?_ ?_).symm <;> grind
 
@@ -288,7 +298,7 @@ theorem sumAddHom_single [∀ i, AddZeroClass (β i)] [AddCommMonoid γ] (φ : �
 
 @[simp]
 theorem sumAddHom_piSingle [∀ i, AddZeroClass (β i)] [AddCommMonoid γ] (i) (φ : β i →+ γ) :
-    sumAddHom (Pi.single i φ) = φ.comp (evalAddMonoidHom i) :=
+    sumAddHom (Pi.single i φ) = φ.comp (FunLike.evalAddMonoidHom (Π₀ i, β i) i) :=
   AddMonoidHom.toZeroHom_injective <| by
     convert! sumZeroHom_piSingle i φ.toZeroHom using 1
     rw [sumAddHom_toZeroHom]
@@ -439,12 +449,12 @@ namespace MonoidHom
 variable {R S : Type*}
 variable [∀ i, Zero (β i)] [∀ (i) (x : β i), Decidable (x ≠ 0)]
 
-@[to_additive (attr := simp, norm_cast)]
+@[to_additive (attr := deprecated FunLike.coe_prod +typeChanged (since := "2026-12-22"))]
 theorem coe_dfinsuppProd [MulOneClass R] [CommMonoid S] (f : Π₀ i, β i) (g : ∀ i, β i → R →* S) :
     ⇑(f.prod g) = f.prod fun a b => ⇑(g a b) :=
   FunLike.coe_prod _ _
 
-@[to_additive]
+@[to_additive (attr := deprecated prod_apply +typeChanged (since := "2026-12-22"))]
 theorem dfinsuppProd_apply [MulOneClass R] [CommMonoid S] (f : Π₀ i, β i) (g : ∀ i, β i → R →* S)
     (r : R) : (f.prod g) r = f.prod fun a b => (g a b) r :=
   prod_apply _ _ _

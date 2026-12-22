@@ -219,16 +219,18 @@ variable [∀ i, Module R (β i)] [∀ i, Module R (β₁ i)] [∀ i, Module R (
 set_option backward.isDefEq.respectTransparency false in
 lemma mker_mapRangeAddMonoidHom (f : ∀ i, β₁ i →+ β₂ i) :
     AddMonoidHom.mker (mapRange.addMonoidHom f) =
-      (AddSubmonoid.pi Set.univ (fun i ↦ AddMonoidHom.mker (f i))).comap coeFnAddMonoidHom := by
+      (AddSubmonoid.pi Set.univ (fun i ↦ AddMonoidHom.mker (f i))).comap
+      (FunLike.coeAddMonoidHom (Π₀ i, β₁ i)) := by
   ext
   simp [AddSubmonoid.pi, DFinsupp.ext_iff]
 
 lemma mrange_mapRangeAddMonoidHom (f : ∀ i, β₁ i →+ β₂ i) :
     AddMonoidHom.mrange (mapRange.addMonoidHom f) =
-      (AddSubmonoid.pi Set.univ (fun i ↦ AddMonoidHom.mrange (f i))).comap coeFnAddMonoidHom := by
+      (AddSubmonoid.pi Set.univ (fun i ↦ AddMonoidHom.mrange (f i))).comap
+      (FunLike.coeAddMonoidHom (Π₀ i, β₂ i)) := by
   classical
   ext x
-  simp only [AddSubmonoid.mem_comap, coeFnAddMonoidHom_apply]
+  simp only [AddSubmonoid.mem_comap, FunLike.coeAddMonoidHom_apply]
   refine ⟨fun ⟨y, hy⟩ i hi ↦ ?_, fun h ↦ ?_⟩
   · simp [← hy]
   · choose g hg using fun i => h i (Set.mem_univ _)
@@ -310,13 +312,13 @@ section AddCommGroup
 lemma ker_mapRangeAddMonoidHom
     [∀ i, AddCommGroup (β₁ i)] [∀ i, AddCommMonoid (β₂ i)] (f : ∀ i, β₁ i →+ β₂ i) :
     (mapRange.addMonoidHom f).ker =
-      (AddSubgroup.pi Set.univ (f · |>.ker)).comap coeFnAddMonoidHom :=
+      (AddSubgroup.pi Set.univ (f · |>.ker)).comap (FunLike.coeAddMonoidHom (Π₀ i, β₁ i)) :=
   AddSubgroup.toAddSubmonoid_injective <| mker_mapRangeAddMonoidHom f
 
 lemma range_mapRangeAddMonoidHom
     [∀ i, AddCommGroup (β₁ i)] [∀ i, AddCommGroup (β₂ i)] (f : ∀ i, β₂ i →+ β₁ i) :
     (mapRange.addMonoidHom f).range =
-      (AddSubgroup.pi Set.univ (f · |>.range)).comap coeFnAddMonoidHom :=
+      (AddSubgroup.pi Set.univ (f · |>.range)).comap (FunLike.coeAddMonoidHom (Π₀ i, β₁ i)) :=
   AddSubgroup.toAddSubmonoid_injective <| mrange_mapRangeAddMonoidHom f
 
 end AddCommGroup
@@ -568,7 +570,7 @@ theorem iSupIndep.dfinsupp_lsum_injective {p : ι → Submodule R N} (h : iSupIn
   intro m hm
   ext i : 1
   -- split `m` into the piece at `i` and the pieces elsewhere, to match `h`
-  rw [DFinsupp.zero_apply, ← neg_eq_zero]
+  rw [zero_apply, ← neg_eq_zero]
   refine h i (-m i) m ?_
   rwa [← erase_add_single i m, map_add, lsum_single, Submodule.subtype_apply,
     add_eq_zero_iff_eq_neg, ← Submodule.coe_neg] at hm
@@ -668,7 +670,7 @@ theorem iSupIndep.linearIndependent [IsDomain R] [IsTorsionFree R N] {ι : Type*
   ext i
   apply smul_left_injective R (hv' i)
   have : l i • v i = a i := rfl
-  simp only [coe_zero, Pi.zero_apply, ZeroMemClass.coe_zero, smul_eq_zero, ha] at this
+  simp only [zero_apply, ZeroMemClass.coe_zero, smul_eq_zero, ha] at this
   simpa
 
 theorem iSupIndep_iff_linearIndependent_of_ne_zero [IsDomain R] [IsTorsionFree R N]
@@ -701,14 +703,14 @@ section Sum
 
 variable [∀ i, Zero (γ i)] [∀ (i) (x : γ i), Decidable (x ≠ 0)]
 
-@[deprecated "Eta expansion" (since := "2026-12-21")]
+@[deprecated "Eta expansion" (since := "2026-12-22")]
 theorem coe_dfinsuppSum (t : Π₀ i, γ i) (g : ∀ i, γ i → M →ₛₗ[σ₁₂] M₂) :
     ⇑(t.sum g) = t.sum fun i d => g i d := rfl
 
-@[deprecated _root_.sum_apply +typeChanged (since := "2026-12-21")]
+@[simp]
 theorem dfinsuppSum_apply (t : Π₀ i, γ i) (g : ∀ i, γ i → M →ₛₗ[σ₁₂] M₂) (b : M) :
     (t.sum g) b = t.sum fun i d => g i d b :=
-  LinearMap.sum_apply _ _ _
+  DFinsupp.sum_apply
 
 end Sum
 
